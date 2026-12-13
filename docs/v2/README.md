@@ -71,3 +71,16 @@ Trace one order into two membership rows. Best for first exposure. Fade the diag
 ![Match Studio](C.png)
 
 Recommendation: A for the overall identity, C when a mental model is new, B when the learner is ready to test it. Keep one shared type and colour system after selection.
+
+## Motion studies · second review
+
+Open motion.html locally. Each study uses the same three orders. The goal is to explain why four joined rows can represent only three sales. The visual form changes with the work a learner does.
+
+- Side B Records — track a physical copy, then identify the repeated order by ID. Amber marks Alex, pale blue Sarah and lilac James. The two copies retain their artwork and number.
+- Join Machine — control the matching process and inspect its output.
+- Morning Edition — investigate a discrepancy before correcting a public claim.
+
+### Design evidence and limits
+[Ozcelik et al.](https://www.sciencedirect.com/science/article/pii/S0360131509000712) found improved retention and transfer with corresponding colour cues. [A separate eye tracking study](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.736922/full) found that visible labels mattered and colour alone did not significantly improve scores. Use redundant cues and preserve identity as an object moves. These findings do not prescribe a specific hue. [Animation segmentation research](https://www.sciencedirect.com/science/article/pii/S0360131511003411) motivates pausing at meaningful changes. The proposed palettes and pacing need learner testing.
+
+Transfer test: present two different orders worth the same amount and one order with three matches. Hide the visual scaffolding. Ask the learner to reconcile revenue and explain why SUM(DISTINCT amount) would fail. Compare independent accuracy and recall after seven days before choosing a style.
