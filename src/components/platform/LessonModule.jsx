@@ -5,6 +5,7 @@ import { DS, dsGlassCard } from "../../lib/ds-platform-tokens.js";
 import { renderInlineMarkdown } from "../../lib/inline-markdown.jsx";
 import { SimpleMarkdown } from "../../lib/simple-markdown.jsx";
 import VizLabShell from "./VizLabShell.jsx";
+import JoinMachine from "../../visualizations/JoinMachine.jsx";
 import SQLScratchpad from "../../visualizations/SQLScratchpad.jsx";
 import AsyncActionButton from "../AsyncActionButton.jsx";
 import ConfidenceMeter from "./ConfidenceMeter.jsx";
@@ -717,6 +718,8 @@ export default function LessonModule({
         )}
       </div>
 
+      {lesson.id === "sql-found-04" && <JoinMachine />}
+
       <IntentLessonIntro intent={intent} lessonTitle={lesson.title} onCta={onAskTutor} />
 
       {moduleSpec.tutorPrompts?.preTry && (
@@ -735,7 +738,7 @@ export default function LessonModule({
         </div>
       )}
 
-      <SectionCard title="1 · Learn" badge="Read first" accent={course.accent} borderAccent={`${course.color}28`}>
+      <SectionCard title="1 · Learn" badge={lesson.id === "sql-found-04" ? "Behind the machine" : "Read first"} accent={course.accent} borderAccent={`${course.color}28`}>
         <SimpleMarkdown text={moduleSpec.learnMarkdown} accent={course.accent} />
       </SectionCard>
 
