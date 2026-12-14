@@ -2,9 +2,9 @@
 
 ## Repository
 - **Repo**: `abdulbasith29/dataspark`
-- **Dev branch**: `codex/audit-dataspark-module-for-interview-preparation`
+- Read AGENTS.md and operations/README.md. Use cl- specialists for the assigned evidence only.
 - **Production**: Deployed on Vercel (`dataspark-final-*.vercel.app`)
-- **Always push to**: `codex/audit-dataspark-module-for-interview-preparation` (never main without permission)
+- Work on the assigned branch. Specialists are read-only. Never push to main.
 
 ## Architecture
 
@@ -127,7 +127,7 @@ All 18 lessons (st-f1→st-f4, st-p1→st-p4, st-i1→st-i6, st-a1→st-a4) full
 3. **Inject lesson modules** into `lesson-modules.js` using Python: find last `\n};`, insert before it, re-validate with `node --input-type=module`
 4. **Update platform file**: add `import` lines + VISUALIZATIONS map entries + fix any `hasViz: false` flags
 5. **Build**: `npm run build` — fix any syntax errors (common: missing closing quote in JSX string props)
-6. **Commit + push** to `codex/audit-dataspark-module-for-interview-preparation`
+6. Return findings to Astra for review.
 
 ## Common gotchas
 - **TDZ crash**: declaring a `const` after it's referenced in module-level code (e.g. inside a top-level array). Always declare color constants at the top of viz files.

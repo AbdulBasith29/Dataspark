@@ -8,3 +8,10 @@ build/
 
 .vercel
 .claude/
+
+# Only shared role definitions belong in Git.
+!.claude/
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/*.md
