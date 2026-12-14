@@ -466,6 +466,24 @@ ORDER BY month;`,
 
   "sql-found-04": [
     {
+      label: "Join Machine",
+      sql: `-- Run once, then remove Alex's Silver row and run again.
+WITH orders(order_id, buyer_id, amount) AS (
+  VALUES (101, 1, 100), (102, 2, 150), (103, 3, 200)
+), memberships(buyer_id, club) AS (
+  VALUES (1, 'Gold'),
+         (1, 'Silver'),
+         (2, 'Gold'),
+         (3, 'Bronze')
+)
+SELECT o.order_id, m.club, o.amount,
+       SUM(o.amount) OVER () AS joined_total,
+       (SELECT SUM(amount) FROM orders) AS till_total
+FROM orders o
+LEFT JOIN memberships m ON o.buyer_id = m.buyer_id
+ORDER BY o.order_id, m.club;`,
+    },
+    {
       label: "INNER JOIN",
       sql: `-- INNER JOIN: only rows that match on BOTH sides
 SELECT o.order_id, u.name, p.name AS product, o.amount, o.status

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Full lesson modules: Learn (long-form) → Watch / deep dive → Try → Knowledge check.
  * Aligns with docs/CURRICULUM-SCOPE.md §2. Lessons without an entry use buildFallbackModule().
  */
@@ -10420,83 +10420,58 @@ COUNT(refund_amount) AS refund_count`,
       "Predict join fan-out when the right-hand side is one-to-many.",
       "Choose EXISTS vs INNER JOIN when verifying presence.",
     ],
-    learnMarkdown: `## Subqueries and JOIN semantics
+    learnMarkdown: `## Who paid the extra $100?
 
-A subquery is a query nested inside another query. Subqueries can appear in SELECT, FROM, WHERE, and HAVING. Understanding when a subquery runs — and how many times — is one of the most tested SQL concepts in data interviews.
+Nobody. Find order 101 on the output side of the machine. Gold and Silver are two facts about Alex, but both rows describe the same payment.
 
-## Correlated vs non-correlated subqueries
-
-\`\`\`sql
--- Non-correlated: runs ONCE, result reused for all outer rows
-SELECT order_id, amount
-FROM orders
-WHERE amount > (SELECT AVG(amount) FROM orders);
-
--- Correlated: re-executes for EVERY outer row (O(n) inner queries)
-SELECT o.order_id, o.amount,
-       (SELECT COUNT(*) FROM order_items i
-        WHERE i.order_id = o.order_id) AS item_count  -- references outer o
-FROM orders o;
-\`\`\`
-
-The correlated subquery above executes once per row in \`orders\`. On a 10M-row table, that is 10M executions of the inner query. Modern optimizers can sometimes decorrelate these automatically, but you should not rely on it — express the intent as a JOIN.
-
-## The JOIN alternative for correlated subqueries
+Before a join, ask **what does one row represent?** Analysts call that the grain. Here we started with one row per order and ended with one row per order and matching membership.
 
 \`\`\`sql
--- Equivalent to the correlated subquery above, but efficient:
-SELECT o.order_id, o.amount, COUNT(i.item_id) AS item_count
+SELECT o.order_id, m.club, o.amount
 FROM orders o
-LEFT JOIN order_items i ON i.order_id = o.order_id
-GROUP BY o.order_id, o.amount;
+LEFT JOIN memberships m ON o.buyer_id = m.buyer_id;
 \`\`\`
 
-A single JOIN + GROUP BY replaces N correlated lookups with one pass through both tables.
+For one order, two matches print two rows. One match prints one. Zero matches still print one row, with NULL for the club. Try the second run and watch James.
 
-## LEFT JOIN row-multiplication trap
+## What do you actually need?
 
-LEFT JOIN does **not** guarantee one output row per left table row:
+**Total sales?** Sum the orders directly. Two people can spend the same amount. SUM(DISTINCT amount) would throw away a real payment.
 
-\`\`\`sql
--- orders: 3 rows (id=1, id=2, id=3)
--- order_tags: tags for order 1 are ('urgent', 'vip') — two rows
-
-SELECT o.order_id, t.tag
-FROM orders o
-LEFT JOIN order_tags t ON t.order_id = o.order_id;
-
--- Result: 4 rows (order 1 appears TWICE, once per tag)
--- If you COUNT(*) after this join, you get the wrong count
-\`\`\`
-
-To avoid accidental row multiplication: know the cardinality of the right-hand table before joining. If you only need to check *existence*, use EXISTS or a deduplicating subquery instead of a JOIN.
-
-## EXISTS vs IN — use EXISTS for nullable subqueries
+**Only sales to club members?** Ask whether a match exists. The subquery inside EXISTS can find two memberships, but the outer query still returns Alex’s order once.
 
 \`\`\`sql
--- IN with a nullable column can silently return zero rows (see NULL lesson)
-SELECT * FROM orders WHERE customer_id IN (SELECT id FROM vip_customers);
-
--- EXISTS is NULL-safe and often more readable for existence checks
-SELECT o.*
+SELECT o.order_id, o.amount
 FROM orders o
 WHERE EXISTS (
-  SELECT 1 FROM vip_customers v
-  WHERE v.id = o.customer_id
+  SELECT 1 FROM memberships m
+  WHERE m.buyer_id = o.buyer_id
 );
 \`\`\`
 
-## Interview muscle memory
+**Need the names of the clubs?** Keep the join. The extra rows are useful for a membership report. Avoid adding the same payment across clubs unless you have a rule for splitting it.
 
-- Correlated subqueries run once per outer row — replace with JOIN + GROUP BY on large tables.
-- LEFT JOIN can multiply rows if the right table has multiple matches — always check cardinality.
-- Use EXISTS (not IN) when checking membership against a nullable column.
-- A subquery in SELECT that is not correlated runs once and is reused — safe for scalar lookups like \`(SELECT MAX(date) FROM ...)\`.`,
+## What does a correlated subquery cost?
+
+The inner query refers to o.buyer_id from the outer row. That reference makes it correlated. Compare it with a standalone lookup like (SELECT AVG(amount) FROM orders), which needs no outer value.
+
+A database may turn a correlated query into a join or use repeated lookups. Check the actual execution plan. A high loop count tells you a step ran many times. Compare time, rows and index use before deciding whether to rewrite it.
+
+If you need counts, try grouping the right side first. Now each buyer can match at most one count.
+
+\`\`\`sql
+SELECT o.order_id, o.amount, COALESCE(c.n, 0) AS club_count
+FROM orders o
+LEFT JOIN (
+  SELECT buyer_id, COUNT(*) AS n
+  FROM memberships
+  GROUP BY buyer_id
+) c ON c.buyer_id = o.buyer_id;
+\`\`\``,
     video: null,
-    videoFallbackMarkdown: `## Drill
+    videoFallbackMarkdown: `## A second shift\n\nTwo customers each paid $60. One has two memberships. The other has none. Sketch the rows from a LEFT JOIN, then compare the joined total with the till. What changes if you use INNER JOIN?`,
+    tryGuidance: "Compare the subquery and join in the lab. Then run Join Machine in the scratchpad. Remove the Silver record and predict both totals before running it again.",
 
-For each join, write the expected output grain before writing SELECT. Then predict whether one-to-many matches will duplicate rows.`,
-    tryGuidance: "Click the correlated subquery that creates row-by-row work, then handle join fan-out and EXISTS trade-offs.",
     interviewGraph: {
       initialStageId: "sql_join_click",
       artifactDimensions: [
@@ -10637,35 +10612,35 @@ LEFT JOIN user_devices d ON d.user_id = u.user_id;`,
     },
     knowledgeCheck: [
       {
-        question: "What makes a correlated subquery different from a regular subquery?",
-        options: [
-          "A correlated subquery references a column from the outer query and re-executes once per outer row",
-          "A correlated subquery always runs faster because it filters data earlier",
-          "A correlated subquery can only be used in SELECT, not in WHERE",
+        "question": "Two $80 orders come in. One buyer has three club records and the other has none. What does a LEFT JOIN report if you sum the joined amounts?",
+        "options": [
+          "$240 across three rows",
+          "$320 across four rows",
+          "$160 across two rows"
         ],
-        correctIndex: 0,
-        explanation: "A correlated subquery references a value from the outer query's current row, causing it to re-execute once per outer row. On large tables this creates O(n) inner queries — a performance trap. The fix is usually to replace the correlated scan with a JOIN.",
+        "correctIndex": 1,
+        "explanation": "Three matches contribute $240. The unmatched order still contributes $80. The actual sales total is $160."
       },
       {
-        question: "An EXPLAIN plan shows loops=500000 on an inner scan. What does this reveal?",
-        options: [
-          "The inner query executed 500000 times — once for each outer row — a classic N+1 problem",
-          "The query is efficiently cached and re-used 500000 times",
-          "The table has 500000 indexed rows, making lookups fast",
+        "question": "You need one row per order that has at least one return. An order can have multiple returns. Which query preserves the order grain?",
+        "options": [
+          "Join returns and filter out missing return IDs.",
+          "Select distinct amounts from the joined rows.",
+          "Filter orders with EXISTS on matching returns."
         ],
-        correctIndex: 0,
-        explanation: "loops=500000 means the inner plan node executed 500000 times — once per outer row. This is the N+1 anti-pattern. The fix is replacing the correlated subquery with a JOIN so the inner table is accessed once rather than once per outer row.",
+        "correctIndex": 2,
+        "explanation": "EXISTS checks for a match once per order. A join can repeat orders. Distinct amounts can collapse different orders with the same price."
       },
       {
-        question: "When is a subquery generally preferred over a JOIN?",
-        options: [
-          "When you only need to check existence or set membership and do not need columns from the inner table",
-          "Subqueries are always faster than JOINs on large tables",
-          "When the subquery references the same table as the outer query",
+        "question": "A correlated lookup shows 500,000 loops on its inner scan. What does that tell you?",
+        "options": [
+          "The scan ran 500,000 times. Check its cost per loop.",
+          "The scan returned 500,000 rows. Check for duplicates.",
+          "The client sent 500,000 queries. Check network time."
         ],
-        correctIndex: 0,
-        explanation: "EXISTS and IN subqueries are natural for set membership tests — give me orders that have at least one return does not need columns from the returns table. JOINs are better when you need data from both tables. Forcing a JOIN where EXISTS would do often produces harder-to-read code.",
-      },
+        "correctIndex": 0,
+        "explanation": "Loops count executions of a plan step. One SQL statement can run an inner scan many times. Inspect actual rows and time to judge the cost."
+      }
     ],
   },
 
