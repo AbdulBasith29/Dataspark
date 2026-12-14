@@ -1,3 +1,4 @@
+import { lesson, revision } from './join-brief.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync, execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -6,7 +7,6 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { route } from './astra.mjs';
 
-const revision = '51905a9d7197f53b47d82e5fac7aeea99829431c';
 const source = execFileSync('git',['show',revision+':src/visualizations/JoinMachine.jsx'],{encoding:'utf8'});
 const query = source.match(/SELECT o\.order_id[^;]+;/)?.[0];
 if (!query) throw Error('Missing lesson query');
@@ -37,7 +37,7 @@ function run(...args) {
   pending.child.stdin?.end();
   return pending;
 }
-const brief = "Join Machine 51905a9. Orders 101 Alex $100, 102 Sarah $150, 103 James $200. LEFT JOIN memberships by buyer. A: Gold+Silver, Gold, Bronze. B: Gold, Gold, none. Feed one order per button click. Press gear rotates 800ms, tickets print 600ms stagger 260ms, reduced motion disables both. Status announces cumulative rows and dollars immediately. Reset and switch after completion. No prediction input." + ' Give one prediction and a transfer item with answer key. Under 120 words. No tools.';
+const brief = lesson + ' Verify both scenarios and challenge key. Assess instructional flaws in 100 words.';
 const ticket = {id:'join-machine',revision,brief,event:'lesson.proposed'};
 async function claude() {
   const remainingPercent = Number(flags.find(x=>x.startsWith('--claude-min='))?.split('=')[1]);

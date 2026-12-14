@@ -15,3 +15,11 @@ Gemini identified that the total appears before the second ticket. The source up
 
 ## Independent challenge
 Keep Claude's new exercise. Mia has one $50 order with three memberships. Leo has one $80 order and no membership. Ask learners to predict the joined row count, reported sum and actual revenue without the press. Require an explanation of Leo's row. The SQL check confirms four rows and $230 including Leo's NULL membership. Actual revenue is $130. Compare unaided explanations on a fresh example before promoting this revision. No release approved.
+
+## Round two · 90b291f
+
+Astra decision **accept the SQL and timing, revise the final cue**. Codex inspected the UI and tested Chrome at 1100px and 360px with reduced motion on mobile. The combined runner executed SQLite first, then received live Claude Pro and Gemini reviews in parallel on the same fixed summary. The SQL triples (row count, joined dollars, missing clubs) were (4,550,0), (3,450,1) and (4,550,1). Mia and Leo passed the four-row, $230 check. Real revenue is $130.
+
+Claude correctly flagged that predicting rows alone does not establish understanding of revenue. Retain the separate sum and revenue inputs. Reject its claim that the timeout normally precedes printing. Only one order prints at a time. The longest sequence is 260 + 600 = 860 ms, inside 1100 ms. The existing SQL disclosure also covers equal-priced orders.
+
+Gemini identified that keyboard users could miss the newly available action. Add the next action to the existing atomic status after each third feed. Verify that Tab from the second scenario's final Feed reaches the row input. No extra model calls for the cue. Screen reader speech and learner retention remain unmeasured.

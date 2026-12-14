@@ -8,7 +8,7 @@ test('all specialist definitions are addressable and local',()=>{
   const roles = JSON.parse(readFileSync(new URL('./agents.json',import.meta.url)));
   for (const p of ['cx','gm','cl']) assert.equal(Object.keys(roles).filter(k=>k.startsWith(p+'-')).length,18);
   for (const [agent,path] of Object.entries(roles)) {
-    const content=readFileSync(new URL('../'+path,import.meta.url),'utf8');
+    const content=readFileSync(new URL('../'+path,import.meta.url),'utf8').replace(/\r\n/g,'\n');
     assert.ok(content.includes('name: '+agent+'\n') || content.includes('name = "'+agent+'"'));
     assert.ok(content.includes('Astra'));
     const ticket=route({...sample,agent,remainingPercent:85});

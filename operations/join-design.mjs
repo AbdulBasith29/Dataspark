@@ -1,12 +1,13 @@
-// Opt-in Windows pilot. Only the fixed synthetic exercise leaves this process.
+import { lesson, revision } from './join-brief.mjs';
+// Opt-in Windows pilot. Only the fixed lesson brief leaves this process.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { route } from './astra.mjs';
 
-const brief = "Join Machine 51905a9. Orders 101 Alex $100, 102 Sarah $150, 103 James $200. LEFT JOIN memberships by buyer. A: Gold+Silver, Gold, Bronze. B: Gold, Gold, none. Feed one order per button click. Press gear rotates 800ms, tickets print 600ms stagger 260ms, reduced motion disables both. Status announces cumulative rows and dollars immediately. Reset and switch after completion. No prediction input. Review the causal animation and keyboard experience. Give one flaw and one test in 90 words. No tools.";
-const ticket = {id:'join-machine',revision:'51905a9',event:'research.requested',agent:'gm-design-review',brief};
+const brief = lesson + ' Assess causal timing and keyboard flow. Flag one remaining risk and a test in 90 words.';
+const ticket = {id:'join-machine',revision,event:'research.requested',agent:'gm-design-review',brief};
 if (!process.argv.includes('--run')) {
   console.log(JSON.stringify(route(ticket),null,2));
 } else {
