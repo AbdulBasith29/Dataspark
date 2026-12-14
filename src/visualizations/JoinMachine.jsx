@@ -102,12 +102,12 @@ export default function JoinMachine() {
     "Alex now has one membership. James has none. Will his order disappear?",
     "One match for Alex. His $100 appears once.",
     "Two orders, two rows. Predict what the press will do with James.",
-    "James still counts. LEFT JOIN keeps the order and fills the missing club with NULL. All $450 is here.",
+    "James still counts. LEFT JOIN keeps the order and fills the missing club with NULL. All $450 is here. Press Tab or continue below to reconcile the till.",
   ] : [
     "Alex has Gold and Silver memberships. How many rows will one $100 sale produce?",
     "Two labels, one payment. Both rows carry order 101, so the report already counts an extra $100.",
     "Sarah adds one row. Look at the order numbers. How many sales have we processed?",
-    "Three sales became four rows. The shop took $450. Sum the orders before joining memberships to avoid counting Alex twice.",
+    "Three sales became four rows. The shop took $450. Sum the orders before joining memberships to avoid counting Alex twice. Choose Try no match to test a missing club.",
   ];
   function restart(changeCase) {
     setPrinting(false);

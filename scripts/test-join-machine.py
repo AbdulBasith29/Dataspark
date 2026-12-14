@@ -36,6 +36,9 @@ with sync_playwright() as p:
   for total in [100,250,450]:
    feed.press('Space')
    expect(status).to_contain_text('$'+str(total))
+  expect(status).to_contain_text('reconcile the till')
+  feed.press('Tab')
+  expect(page.locator('[name=rows]')).to_be_focused()
   for key,val in zip(['rows','sum','sales'],['4','230','130']): page.locator('[name='+key+']').fill(val)
   page.locator('[value=skip]').check()
   page.locator('[type=submit]').click()
