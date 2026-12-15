@@ -8,16 +8,16 @@ with sync_playwright() as pw:
  page.goto(Path('docs/directions/index.html').resolve().as_uri())
  for width in [1280,360]:
   page.set_viewport_size({'width':width,'height':820})
-  for i in range(3):
+  for i in range(4):
    page.locator('aside a').nth(i).click()
    for j in range(4):
     page.locator('nav a').nth(j).click()
     page.wait_for_selector(['.hero','.desk','.map','.lesson'][j])
-    if page.evaluate('document.documentElement.scrollWidth>innerWidth'):print("overflow",width,i,j)
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,i,j)
     if j==0:
-     if i==1:page.locator(".lever").click()
+     if i==1:page.locator("figure .lever").click()
      page.screenshot(path=f'docs/directions/{width}-{i}.png')
-     page.locator('.lever').click()
+     page.locator('figure .lever').click()
     if j==2:
      page.locator('.index button').nth(5).click()
      page.locator('.focus .line').click()
@@ -27,6 +27,9 @@ with sync_playwright() as pw:
      if reset.is_enabled(): reset.click()
      page.locator('.jm-guess input').nth(2).check()
      page.locator('.jm-controls .jm-next').click()
+     if i==3:
+      page.locator('.trace button').click()
+      assert '$550' in page.locator('.trace').inner_text()
      assert '$200' in page.locator('.jm-controls').inner_text()
    print(width,i,'pass',flush=True)
  b.close()

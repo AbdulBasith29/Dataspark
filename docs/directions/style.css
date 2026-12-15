@@ -43,3 +43,9 @@ footer{border-top:var(--edge);padding:22px 0 42px;flex-wrap:wrap}.title{padding-
 @media(max-width:850px){.theme figure{display:flex;flex-direction:column-reverse}.theme figcaption{margin:0 0 12px}.theme .hero{gap:14px}.theme .lever{min-height:44px}}
 
 main>section,main>div:not([hidden]){animation:enter .3s ease-out}
+
+.blend .hero i{font-style:italic;font-family:Georgia,serif;text-transform:none;letter-spacing:-.07em;color:#a03920;-webkit-text-stroke:0}
+.blend .index{border-left:4px solid;margin-left:12px}.blend .index button{padding-left:0;border:none}.blend .index b{background:var(--ink);color:var(--paper);border-radius:50%;margin-left:-18px;padding:7px;font:16px Consolas}.blend .index h3{margin-left:30px}
+.trace{display:grid;grid-template-columns:42% 55%;align-items:center;gap:3%;padding:4%;margin-bottom:40px;background:#0b222c;color:#fff4ce}.trace h2{font:normal clamp(40px,5vw,84px)/1 Impact,sans-serif;text-transform:uppercase;margin-top:20px}.trace .lever{background:#66efbd}
+aside a:last-child{order:-1}aside strong{order:-2}
+@media(max-width:850px){.trace{display:block;padding:6%}.blend .hero h1{font-size:min(14vw,82px)}aside{font-size:11px}aside a{padding:4px 2px}}
