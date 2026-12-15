@@ -1,0 +1,50 @@
+@font-face{font-family:Manrope;src:url('./fonts/manrope/files/manrope-latin-wght-normal.woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Fraunces;src:url('./fonts/fraunces/files/fraunces-latin-wght-normal.woff2');font-weight:100 900;font-display:swap}
+.blend{--head:Fraunces,Georgia,serif;font-family:Manrope,sans-serif;--paper:#fff3d8;--ink:#192f3b;--edge:1px solid}
+.blend,.blend main{animation:none}
+.blend .brand,.blend .jm,.blend .jm button{font-family:Manrope,sans-serif}
+.blend .brand{font-weight:800;letter-spacing:-.065em}
+.blend h1,.blend article h2,.blend .trace h2,.blend .jm h2{font-family:Fraunces,serif;text-transform:none;font-weight:560;letter-spacing:-.055em;line-height:1.03}
+.blend .hero i{font:inherit;letter-spacing:inherit;color:#ffac78}
+.blend .cta{font-weight:800;border-radius:40px;box-shadow:none}
+.blend .jm{box-shadow:none;border:1px solid #bb9d6e;border-radius:18px}
+.blend .order,.scene3 .jm-bed>div:first-child>div:first-of-type .jm-ticket{view-transition-name:receipt}
+.blend header{view-transition-name:mast}
+.blend aside{order:3;background:transparent;color:inherit;border-top:1px solid #8886;flex-wrap:wrap}
+.blend aside strong,.blend aside a:hover,.blend aside [aria-current]{color:inherit;border-color:currentColor}
+.blend{display:flex;flex-direction:column}
+.blend main{flex:1}
+.blend.scene0{color:#fff1d3;background:radial-gradient(ellipse at 80% 52%,#522f35,transparent 52%),#112936}
+.scene0 .brand span,.scene0 small{color:#ffad74}
+.scene0 header,.scene0 footer{border-color:#fff2d34d}
+.scene0 .hero{padding:5vh 0;gap:2%;grid-template-columns:49% 49%}
+.scene0 .hero h1{font-size:clamp(54px,7.9vw,125px)}
+.scene0 .copy p{max-width:36ch;line-height:1.65}
+.scene0 .cta{background:#ffb37e;color:#172837;min-height:58px}
+.still{position:relative;isolation:isolate}
+.still svg{transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .7s;transform-origin:65% 54%}
+.scene0 .closeup svg{transform:scale(1.05);filter:brightness(.58) blur(2px)}
+.still figcaption{position:relative;margin:10px 0}
+.still .lever{background:none;color:#fff1d3;text-decoration:underline;text-underline-offset:5px}
+.evidence{position:absolute;top:64%;left:55%;transform:rotate(9deg);transition:top .8s cubic-bezier(.18,.87,.24,1),left .8s,transform .65s}
+.closeup .evidence{top:26%;left:30%;transform:rotate(-5deg) scale(1.14)}
+.order{color:#192f3b;background:#ffbd65;display:flex;justify-content:space-between;gap:16px;align-items:center;font:bold clamp(12px,1.2vw,18px) Consolas,monospace;max-width:255px;padding:16px 12px;box-shadow:0 8px 20px #261b192b;border-radius:5px;margin-bottom:16px}
+.order span{font-size:.8em;border-right:1px dashed;padding-right:10px}
+.cards{display:flex;gap:6px;color:#132839}.cards b{background:#ffd57c;border-radius:6px;padding:16px 12px;font-size:15px;animation:deal .45s .2s both}.cards b+b{background:#d3e5ef;animation-delay:.42s}
+.steam{position:absolute;left:24%;top:28%;display:flex;pointer-events:none}.steam i{width:10px;height:54px;border-left:3px solid #fff5e1;border-radius:50%;animation:vapor 3s infinite both;filter:blur(2px)}.steam i:nth-child(2){animation-delay:1s}.steam i:nth-child(3){animation-delay:2s}
+@keyframes vapor{0%{opacity:0;transform:translateY(20px)}40%{opacity:.78}100%{opacity:0;transform:translate(14px,-50px) rotate(20deg)}}
+@keyframes deal{from{opacity:0;transform:translateY(-32px) rotate(10deg)}}
+@media(prefers-reduced-motion:no-preference){
+::view-transition-group(receipt){animation-duration:.85s;animation-timing-function:cubic-bezier(.22,.75,.22,1);z-index:5}
+::view-transition-old(root){animation:depart .38s both}
+::view-transition-new(root){animation:arrive .65s both}
+@keyframes depart{to{opacity:0;transform:translateY(-18px) scale(.985)}}
+@keyframes arrive{from{opacity:0;transform:translateY(24px) scale(1.01)}}
+.scene0 .copy>*{animation:arrive .6s both}.scene0 .copy h1{animation-delay:.08s}.scene0 .copy p{animation-delay:.16s}.scene0 .copy .cta{animation-delay:.22s}
+}
+@media(max-width:850px){
+.scene0 .hero{padding:24px 0;gap:12px}.scene0 .hero h1{font-size:clamp(46px,14vw,80px)}.scene0 .still{display:block;max-width:440px;width:100%;margin:auto}.scene0 .still svg{max-height:285px}.evidence{left:46%;top:58%}.closeup .evidence{left:21%}.evidence .order{padding:10px;gap:7px}.scene0 .copy p{margin:10px 0}.cards b{font-size:13px;padding:9px}.scene0 .cta{min-height:48px;padding:11px 16px}.scene0 .still figcaption{margin:0}.blend nav{font-size:13px}}
+@media(max-width:390px){.blend nav{font-size:12px}.evidence{left:42%}}
+
+.still svg text[y="332"]{display:none}.still svg text[y="177"]{font-weight:bold}.scene0 .still:not(.closeup) .evidence{top:54%;left:50%;transform:rotate(12deg)}
+@media(max-width:420px){.scene0 .still:not(.closeup) .evidence{left:43%}}
