@@ -12,7 +12,47 @@ const questions=['Which runs first, WHERE or SELECT?','Does NULL = NULL return t
 const answers=['WHERE filters before SELECT projects columns.','It returns UNKNOWN. Use IS NULL to check for missing values.','Two. Repeated keys belong to the same group.','','RANK skips numbers. DENSE_RANK does not.','LAG with an explicit window order.','A stopping condition that leaves no new rows.','Group by year and sum a CASE for each month.','Read the query plan with EXPLAIN.','Store it once against the customer when only their current address matters.','An index on the lookup key can avoid scanning the table.','A snowflake schema.','OLAP is designed for analytical queries.','Define the reporting period and count distinct viewer IDs with eligible payments.']
 const num=n=>String(n+1).padStart(2,'0')
 const locationState=()=>/^#[0123]\/[0123]$/.test(location.hash)?location.hash.slice(1).split('/').map(Number):[3,0]
+function Ledger({run,solved,go,openMap}){
+ const {step,alternate,total,rows,prediction}=run
+ const heading=solved?'Books balanced.':alternate?(step===3?'Your turn at the till.':'Where’s James?'):step===3?'An extra $100.':step===2?'Two payments, three rows.':step?'One payment, two rows.':'The closing shift.'
+ const cue=solved?'You separated $130 in payments from $230 in joined rows. Next, rank the orders without losing a single sale.':step===3?(alternate?'Try a fresh pair of orders without the press. Can you reconcile Mia and Leo’s bill?':'Alex’s payment appeared twice. Try a buyer with no club and see what survives.'):prediction===null?(alternate?'James has no membership. Predict what the join will do with his order.':'The till says $450. The report says $550. Follow Alex’s receipt to the membership list.'):(step?'Your prediction is locked in for this round. Feed ':'Prediction selected. Feed ')+['Alex','Sarah','James'][step]+' next.'
+ return <section className="shift">
+   <div className="dispatch"><small>CAFÉ FLORA　/　SQL 04</small>
+    <h1>{heading}</h1><p>{cue}</p>
+    <a className="cta" href={go(solved?2:3)} onClick={()=>{if(solved)openMap(4)}}>{solved?'Explore window functions':step||prediction!==null||alternate?'Resume at the press':'Start the investigation'} →</a>
+   </div>
+   <div className="counter">
+    <div className="sheet">
+     <div className="ledgerHead">Café Flora <small>{alternate?'B / NO MATCH':'A / TWO CLUBS'}</small></div>
+     <div className="paperRow"><span>ORDER</span><span>PAID</span><span>ROWS</span></div>
+     {['Alex','Sarah','James'].map((name,i)=><div key={i} className="paperRow"><span>{101+i}　{name}</span><b>${[100,150,200][i]}</b><b>{i<step?(i===0&&!alternate?2:1):'—'}</b></div>)}
+     <div className="paperRow foot"><span>JOINED SO FAR</span><b>${total}</b><b>{rows}</b></div>
+     <small>{step} of 3 orders fed · this session</small>
+    </div>
+    <Slip/>
+   </div>
+   <div className="beats">{['Predict','Feed the press','Check no match','Reconcile'].map((s,i)=><span key={s} className={i< (solved?4:alternate?step===3?3:2:prediction!==null?1:0)?'past':''}>{num(i)}　{s}</span>)}</div>
+   <footer><a href={go(0)}>← Café entrance</a><a href={go(2)} onClick={()=>openMap(3)}>See the SQL route →</a></footer>
+ </section>
+}
+function RouteLine({pick,choose,titles,solved}){
+ return <div className="railmap">
+  <div className="stations">{['Foundations','Advanced SQL','Database design','Capstone'].map((name,j)=>{
+   const start=[0,4,9,13][j]
+   return <div key={name} className="railrow"><small>{name}</small><div className="stops">
+    {titles.slice(start,[4,9,13,14][j]).map((title,k)=>{
+     const i=start+k
+     return <button key={i} aria-label={title} aria-pressed={pick===i} title={title} className={i===3?'origin':''} onClick={()=>choose(i)}>{i===3&&solved?'✓':num(i)}</button>
+    })}
+   </div></div>
+  })}</div>
+  <details><summary>Browse lesson titles</summary><div className="index">{titles.map((title,i)=><button key={i} aria-pressed={pick===i} onClick={()=>choose(i)}><b>{num(i)}</b>{title}</button>)}</div></details>
+ </div>
+}
 function App(){
+ const [run,setRun]=useState({step:0,alternate:false,total:0,rows:0,prediction:null})
+ const [solved,markSolved]=useState(false)
+ const choose=i=>{select(i);reveal(false)}
  const [[mode=3,p=0],setRoute]=useState(locationState)
  const hybrid=mode===3
  const t=hybrid?2:mode
@@ -45,14 +85,15 @@ function App(){
  </div><figure className={'still '+(on?'closeup':'')}><Cafe on={false}/><div className="steam"><i/><i/><i/></div>
  <div className="evidence"><Slip/>{on&&<div className="cards"><b>✳ Gold</b><b>✳ Silver</b></div>}</div>
  <figcaption><button className="lever" aria-pressed={on} onClick={()=>toggle(!on)}>{on?'↺ Back to the till':'Look closer　+'}</button></figcaption></figure></>:hero}</section><footer>01 / 04 · SQL foundations<a href={go(1)}>Explore a sample workspace →</a></footer></>}
- {p===1&&<><div className="title"><small>Sample progress · 3 of 14 complete</small><h1>{['On the bench','Your next stop','Back at the café'][t]}</h1></div>
+ {p===1&&hybrid&&<Ledger run={run} solved={solved} go={go} openMap={choose}/>}
+ {p===1&&!hybrid&&<><div className="title"><small>Sample progress · 3 of 14 complete</small><h1>{['On the bench','Your next stop','Back at the café'][t]}</h1></div>
  <section className="desk"><article>{resume}</article>{t===1?<Rails on/>:t===2?<Cafe on/>:<Press on/>}{recap}</section>
  <footer>SQL · Foundations<a href={go(2)}>Open the full syllabus →</a></footer>{track}</>}
- {p===2&&<><div className="title"><small>14 lessons · 4 chapters · Sample progress</small><h1>{['SQL workshop','The SQL line','SQL fieldwork'][t]}</h1></div>
- <section className="map">{index}<article className="focus" key={pick}>{hybrid&&pick===3&&<Slip/>}<small>SQL / {num(pick)} · {pick<3?'Review':pick===3?'Current lesson':'Preview'}</small><h2>{questions[pick]}</h2>
+ {p===2&&<><div className="title"><small>14 lessons · 4 chapters · SQL</small><h1>{['SQL workshop','The SQL line','The SQL line'][t]}</h1></div>
+ <section className="map">{hybrid?<RouteLine pick={pick} titles={titles} solved={solved} choose={choose}/>:index}<article className="focus" key={pick}>{hybrid&&pick===3&&<Slip/>}<small>SQL / {num(pick)} · {pick===3?solved?'Solved':'Current lesson':'Preview'}</small>{hybrid&&<h3>{titles[pick]}</h3>}<h2>{questions[pick]}</h2>
  {pick===3?<><p>Work the press, compare the receipts and reconcile an unfamiliar bill.</p>{next(3,'Run the Join Machine')}</>:<><button className="line" onClick={()=>reveal(!answer)}>{answer?'Hide answer':'Reveal answer'} ↗</button>{answer&&<p>{answers[pick]}</p>}</>}
  <div className="pager"><button disabled={!pick} onClick={()=>{select(pick-1);reveal(false)}}>← Previous</button><button disabled={pick===13} onClick={()=>{select(pick+1);reveal(false)}}>Next →</button></div></article></section></>}
- {<div hidden={p!==3}><section className="lesson"><article><a href={go(2)}>← SQL / 04</a><h2>{['Work the press.','Trace the split.','Did Alex pay twice?'][t]}</h2><p>{['Keep an eye on the order numbers. Which ticket appears twice?','Trace #101 from orders to memberships. Count the rows leaving the junction.','Order 101 is in the tray. Alex paid $100. Choose a row count, then feed his order.'][t]}</p><details><summary>Need a hint?</summary>One order can match more than one club. A missing match leaves the order intact.</details></article><JoinMachine/></section>
+ {<div hidden={p!==3}><section className="lesson"><article><a href={go(2)}>← SQL / 04</a><h2>{['Work the press.','Trace the split.','Did Alex pay twice?'][t]}</h2><p>{['Keep an eye on the order numbers. Which ticket appears twice?','Trace #101 from orders to memberships. Count the rows leaving the junction.','Follow the order number through each print. Does a new row mean another payment?'][t]}</p><details><summary>Need a hint?</summary>One order can match more than one club. A missing match leaves the order intact.</details></article><JoinMachine onProgress={setRun} onSolved={()=>markSolved(true)}/></section>
  {hybrid&&<section className="trace"><div><small>SQL / 04 · Replay order 101</small><h2>Follow the $100.</h2><p>Alex paid once. Toggle the second membership to see how the club report changes.</p>
  <button className="lever" aria-pressed={on} onClick={()=>toggle(!on)}>{on?'Remove Silver':'Connect Silver'}</button>
  <p role="status">Till $450 · Report {on?'$550 · $100 too high':'$450 · balanced'}</p>
