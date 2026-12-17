@@ -1,0 +1,66 @@
+aside[hidden]{display:none}
+.theme .brand{display:inline-flex;align-items:center;gap:10px;font:900 36px/1 Fraunces,Georgia,serif;letter-spacing:-.042em}
+.brand svg{width:1.25em;height:1.15em;color:#a53721;transform:translateY(-.08em)}
+.theme.blend{--ink:#193b30;--paper:#fcf6e6;--hit:#f8cd75;--red:#a53520;--edge:1px solid #193b30;background:var(--paper);color:var(--ink);font:550 17px/1.55 Manrope,sans-serif}
+.blend header{padding:22px 0 18px;border-bottom:4px double var(--ink);display:grid;grid-template-columns:1fr auto 1fr}
+.blend nav{display:contents}
+.blend .brand{grid-column:2;font-size:clamp(36px,3.3vw,54px)}
+.blend nav a{grid-row:1;justify-self:start;font-weight:800;font-size:16px}
+.blend nav a:nth-child(-n+2){grid-column:1}
+.blend nav a:nth-child(n+3){grid-column:3}
+.blend nav a:nth-child(even){justify-self:end}
+.blend nav a:nth-child(2){margin-right:4vw}
+.blend nav a:nth-child(3){margin-left:4vw}
+.blend nav a[aria-current]{color:var(--red);text-decoration-thickness:2px}
+.blend h1,.blend article h2,.blend .focus h2,.blend .trace h2,.blend .jm h2{font-weight:800;letter-spacing:-.037em;line-height:1.01}
+.blend .hero{grid-template-columns:47% 48%;gap:5%}
+.blend .still{grid-area:1/1}
+.blend .hero h1{font-size:clamp(57px,7.55vw,116px);margin:24px 0}
+.blend .hero i{color:var(--red);font:bold italic 1em/1 Georgia,serif;letter-spacing:-.046em}
+.blend .copy p{font-size:clamp(17px,1.45vw,22px);max-width:34ch}
+.blend .dispatch small,.blend .title small,.blend small,.blend .still .lever,.blend .railrow small,.blend .past{color:var(--red)}
+.blend .cta,.blend .trace .lever,.blend .jm .jm-next{background:var(--red);color:white;border-radius:9px;box-shadow:0 4px 0 #672313;font-weight:800}
+.blend .cta:active{transform:translateY(3px);box-shadow:none}
+.blend footer{border-top:4px double var(--ink);padding:20px 0 30px}
+.blend .order{background:#ffdf96;border:1px solid #b67c3e;color:var(--ink)}
+.blend .ledgerHead,.blend .bill h3{font:bold italic 32px Georgia;letter-spacing:-.045em}
+.blend .map{grid-template-columns:43% 51%;gap:6%}
+.blend .title{text-align:center;padding-top:32px}
+.blend .title h1{font-size:clamp(44px,5vw,80px);margin:12px 0}
+.blend .contents{grid-area:1/2;border:0;margin:0}
+.blend .contents h3{margin:18px 0 8px;border-bottom:2px solid;padding:0 0 6px;color:var(--red);font:800 22px Fraunces;letter-spacing:-.03em;text-transform:none}
+.blend .contents button{gap:12px;padding:10px 4px;font-weight:750}
+.blend .contents button span{flex:1;border-bottom:2px dotted #193b3055}
+.blend .contents button:hover{color:var(--red)}
+.blend .contents b{margin:0;background:none;color:inherit;font:bold 15px Consolas;padding:2px}
+.blend .contents button[aria-pressed=true]{background:#ffdf96;color:#193b30}
+.blend .focus{grid-area:1/1;background:#fffaf0;border:1px solid #a49066;outline:1px solid #a49066;outline-offset:-8px;padding:clamp(26px,3vw,56px);margin-top:16px}
+.blend .focus h3{font-weight:800}
+.blend .focus h2{font-size:clamp(32px,3.35vw,52px)}
+.blend .lesson{grid-template-columns:23% 73%}
+.blend .lesson article h2{font-size:clamp(36px,3.6vw,58px)}
+.blend .jm{color:var(--ink);background:#fffaf0;border:2px solid var(--ink);border-radius:6px}
+.blend .jm-top span:first-child{display:none}
+.blend .jm-top:before{content:"Café Flora";font:bold italic 21px Georgia;text-transform:none}
+.blend .jm button{border-color:var(--ink);box-shadow:0 3px var(--ink)}
+.blend .jm .jm-next[aria-disabled=true]{background:#eee6cc;color:#526254}
+.blend .jm-ticket{color:#213b2f}
+.blend .jm{--alex:#ffdb91;--sarah:#b6d9be;--james:#f8bfa6}
+.blend .jm-guess label:has(:checked){background:#ffdb91}
+.blend .jm-bed [fill="#779eed"]{fill:#89b6a0}
+.blend .jm-bed [fill="#ff683e"]{fill:#d55a36}
+.blend .jm-bed [fill="#ffbd65"]{fill:#ffdb91}
+.blend .jm input{accent-color:var(--red)}
+.blend .jm pre{background:#193b30}
+.blend .trace{color:var(--ink);background:repeating-linear-gradient(0deg,#a535200a 0 19px,transparent 19px 38px),repeating-linear-gradient(90deg,#a535200a 0 19px,transparent 19px 38px),#f7eacd}
+.bill{max-width:390px;margin:auto;background:#fffaf1;text-align:center;padding:26px 34px;transform:rotate(2deg);box-shadow:4px 8px 20px #61381224}
+.bill h3{margin:0 0 8px}.bill p{display:flex;justify-content:space-between;gap:30px;border-bottom:1px dashed;padding-bottom:8px;font-family:Consolas,monospace}
+.bill .silver{animation:deal .4s both}
+@media(max-width:850px){
+.blend header{display:flex;gap:16px;padding:14px 0}.blend nav{display:flex}.blend nav a{font-size:13px}.blend nav a:nth-child(n){margin:0}
+.blend .hero{gap:16px}.blend .hero h1{font-size:clamp(48px,13vw,76px);margin:12px 0}
+.blend .still{width:100%;max-width:420px}.blend .map,.blend .lesson{display:flex;gap:12px}.blend .map .focus{order:-1;margin:0}.blend .title{padding-top:18px}
+.blend .shift h1{font-size:clamp(44px,11vw,66px)}
+.blend .ledgerHead{font-size:23px}.blend .bill{margin:22px auto 8px}
+.blend .jm-top:before{font-size:16px}.blend .lesson article h2{font-size:36px}
+}

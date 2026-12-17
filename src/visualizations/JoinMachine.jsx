@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import "./JoinMachine.css";
 
 const orders = [
-  { id: 101, name: "Alex", amount: 100, color: "#ffbd65" },
-  { id: 102, name: "Sarah", amount: 150, color: "#a6d6ff" },
-  { id: 103, name: "James", amount: 200, color: "#efb8d8" },
+  { id: 101, name: "Alex", amount: 100, color: "var(--alex, #ffbd65)" },
+  { id: 102, name: "Sarah", amount: 150, color: "var(--sarah, #a6d6ff)" },
+  { id: 103, name: "James", amount: 200, color: "var(--james, #efb8d8)" },
 ];
 
 function Ticket({ order, label, delay = 0, onPrint }) {
@@ -130,7 +130,7 @@ export default function JoinMachine({ onProgress, onSolved } = {}) {
   }
   return (
     <section className="jm" aria-label="The Join Machine">
-      <div className="jm-top"><span>✳ DataSpark</span><span>SQL / {alternate ? "02 · No match" : "01 · Two matches"}</span></div>
+      <div className="jm-top"><span>DataSpark</span><span>SQL / {alternate ? "02 · No match" : "01 · Two matches"}</span></div>
       <h2>The Join Machine</h2>
       <p>One ticket per sale. The press matches each buyer to their club records.</p>
       <fieldset className="jm-guess" disabled={fed > 0}>

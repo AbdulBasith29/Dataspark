@@ -5,7 +5,7 @@ with sync_playwright() as pw:
  page=b.new_page(reduced_motion='reduce')
  page.set_default_timeout(3500)
  page.on('pageerror',lambda e: print(e))
- page.goto(Path('docs/directions/index.html').resolve().as_uri())
+ page.goto(Path('docs/directions/index.html').resolve().as_uri()+'?compare')
  for width in [1280,360]:
   page.set_viewport_size({'width':width,'height':820})
   for i in range(4):
@@ -16,14 +16,15 @@ with sync_playwright() as pw:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,i,j)
     if j==0:
      if i==1:page.locator("figure .lever").click()
-     page.screenshot(path=f'docs/directions/{width}-{i}.png')
+     if i!=3: page.screenshot(path=f'docs/directions/{width}-{i}.png')
      page.locator('figure .lever').click()
     if j==2:
-     if i==3: page.locator('.railmap summary').click()
+     if i==3: page.screenshot(path=f'docs/directions/menu-{width}.png')
      page.locator('.index button').nth(5).click()
      page.locator('.focus .line').click()
      page.locator('.index button').nth(3).click()
     if j==3:
+     if i==3: page.screenshot(path=f'docs/directions/lesson-{width}.png')
      reset=page.locator('.jm-controls button').first
      if reset.is_enabled(): reset.click()
      page.locator('.jm-guess input').nth(2).check()
@@ -50,17 +51,23 @@ with sync_playwright() as pw:
   page.wait_for_selector('.shift')
   assert 'Books balanced' in page.locator('.shift h1').inner_text()
   page.locator('.dispatch a').click()
-  page.wait_for_selector('.railmap')
+  page.wait_for_selector('.contents')
   assert 'Window functions' in page.locator('.focus').inner_text()
   page.screenshot(path=f'docs/directions/map-{width}.png')
   page.reload()
+ page.goto(Path('docs/directions/index.html').resolve().as_uri())
+ assert not page.locator('aside').is_visible()
  page.emulate_media(reduced_motion='no-preference')
  for width in [1280,360]:
   page.set_viewport_size({'width':width,'height':820})
   page.locator('nav a').first.click()
+  page.wait_for_selector('.scene0')
+  page.wait_for_timeout(1100)
+  assert page.locator('.scene0').evaluate("el=>getComputedStyle(el).backgroundColor==='rgb(252, 246, 230)'")
+  page.screenshot(path=f'docs/directions/{width}-3.png')
   page.locator('.copy button').click()
   page.wait_for_timeout(950)
-  assert page.evaluate('document.fonts.check("560 30px Fraunces")')
+  assert page.evaluate('document.fonts.check("820 30px Fraunces")')
   page.evaluate("""() => {window.seenReceipt=false;document.addEventListener('animationstart',e=>{if(e.pseudoElement==='::view-transition-group(receipt)') window.seenReceipt=true})}""")
   page.locator('.copy a').click()
   page.wait_for_selector('.lesson')

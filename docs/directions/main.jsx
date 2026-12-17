@@ -4,6 +4,14 @@ import JoinMachine from '../../src/visualizations/JoinMachine'
 import {Press,Rails,Cafe} from './art'
 import './style.css'
 import './story.css'
+import './flora.css'
+function Wordmark(){
+ return <><svg aria-hidden="true" viewBox="0 0 64 58" width="52" height="48" fill="currentColor">
+ <path d="M6 24h41v5h5c13 0 12 18-2 18h-9c-4 4-8 5-14 5C13 52 6 43 6 24Zm40 10-2 8h6c6 0 7-8 1-8Z" fillRule="evenodd"/>
+ <path d="M2 53h51q-3 5-10 5H12q-8 0-10-5"/>
+ <g stroke="currentColor" strokeWidth="6" strokeLinecap="round"><path d="M16 17v-4m11 4V8m11 9V3"/></g>
+ </svg>DataSpark</>
+}
 import {flushSync} from 'react-dom'
 function Slip(){return <div className="order"><span>FLORA / 101</span><b>Alex · $100</b></div>}
 const styles=['Printworks','Switchyard','Café Flora'], pages=['Home','Dashboard','Course map','Lesson']
@@ -32,21 +40,16 @@ function Ledger({run,solved,go,openMap}){
     <Slip/>
    </div>
    <div className="beats">{['Predict','Feed the press','Check no match','Reconcile'].map((s,i)=><span key={s} className={i< (solved?4:alternate?step===3?3:2:prediction!==null?1:0)?'past':''}>{num(i)}　{s}</span>)}</div>
-   <footer><a href={go(0)}>← Café entrance</a><a href={go(2)} onClick={()=>openMap(3)}>See the SQL route →</a></footer>
+   <footer><a href={go(0)}>← Café entrance</a><a href={go(2)} onClick={()=>openMap(3)}>Browse the SQL menu →</a></footer>
  </section>
 }
-function RouteLine({pick,choose,titles,solved}){
- return <div className="railmap">
-  <div className="stations">{['Foundations','Advanced SQL','Database design','Capstone'].map((name,j)=>{
-   const start=[0,4,9,13][j]
-   return <div key={name} className="railrow"><small>{name}</small><div className="stops">
-    {titles.slice(start,[4,9,13,14][j]).map((title,k)=>{
-     const i=start+k
-     return <button key={i} aria-label={title} aria-pressed={pick===i} title={title} className={i===3?'origin':''} onClick={()=>choose(i)}>{i===3&&solved?'✓':num(i)}</button>
-    })}
-   </div></div>
-  })}</div>
-  <details><summary>Browse lesson titles</summary><div className="index">{titles.map((title,i)=><button key={i} aria-pressed={pick===i} onClick={()=>choose(i)}><b>{num(i)}</b>{title}</button>)}</div></details>
+function Contents({pick,choose,titles,solved}){
+ return <div className="contents index">
+ {titles.map((title,i)=><React.Fragment key={title}>
+ {[0,4,9,13].includes(i)&&<h3>{({0:'Foundations',4:'Advanced SQL',9:'Database design',13:'Capstone'})[i]}</h3>}
+ <button aria-pressed={pick===i} onClick={()=>{choose(i);if(innerWidth<=850)document.querySelector('.focus').scrollIntoView({block:'center'})}}>
+ <b>{num(i)}</b>{title}<span/>{i===3&&solved?'✓':pick===i?'→':''}</button>
+ </React.Fragment>)}
  </div>
 }
 function App(){
@@ -69,35 +72,35 @@ function App(){
  <h1>{[<>One sale.<br/><i>Two tickets?</i></>,<>Follow<br/>the <i>row.</i></>,<>{hybrid?<>Find the<br/></>:<>The curious<br/>case of the<br/></>}<i>extra $100.</i></>][t]}</h1>
  <p>{['Alex spent $100 and belongs to two clubs. What happens when we match the sale to both memberships?','An order enters the junction. Two memberships are waiting. Trace the data before you write the query.','Café Flora closed with $450 in the till. The report says $550. One regular has two club cards. Can you find the mistake?'][t]}</p>
  {next(3,['Try the press','Enter the lab','Investigate the bill'][t])}</div>
- <figure><Art on={on}/><figcaption><button className="lever" aria-pressed={on} onClick={()=>toggle(!on)}>{on?'↺ Reset':['✳ Print both tickets','⑂ Connect Silver','+ Add the Silver card'][t]}</button><span role="status">{on?'2 rows · $200 reported · $100 paid':'1 order · $100 paid'}</span></figcaption></figure></>
+ <figure><Art on={on}/><figcaption><button className="lever" aria-pressed={on} onClick={()=>toggle(!on)}>{on?'↺ Reset':['Print both tickets','⑂ Add Silver','+ Add the Silver card'][t]}</button><span role="status">{on?'2 rows · $200 reported · $100 paid':'1 order · $100 paid'}</span></figcaption></figure></>
  const resume=<>{hybrid&&<Slip/>}<small>SQL · 04 / 14</small><h2>{['The Join Machine','Junction 04','Café Flora’s closing shift'][t]}</h2><p>{['Last time you counted three payments. Now find out why the report counts four.','You grouped orders by buyer. Follow order 101 to see what changes when the track splits.','You left Alex’s receipt on the counter. Find out why $450 in sales turned into $550 on the report.'][t]}</p>{next(3,'Resume experiment')}</>
  const recap=<div className="recap"><small>Quick recall</small><h3>Three orders. Two buyers. What does COUNT(*) return?</h3><button className="line" onClick={()=>reveal(!answer)}>{answer?'3 rows. Use COUNT(DISTINCT buyer_id) for 2 buyers.':'Check your answer ↗'}</button></div>
  const track=<div className="track">{titles.map((x,i)=><button key={x} title={x} aria-label={x} onClick={()=>{select(i);reveal(false);location.hash=go(2)}}>{i<3?'✓':num(i)}</button>)}</div>
  return <div className={hybrid?'theme t0 blend scene'+p:'theme t'+t}>
- <aside><strong>DESIGN PREVIEW</strong>{[...styles,"DataSpark"].map((v,i)=><a key={i} href={'#'+i+'/'+p} aria-current={mode===i?'true':undefined}>{i===3?'✳ DataSpark':'ABC'[i]+' · '+v}</a>)}</aside>
- <header><a className="brand" href={go(0)}><span>{['✳','⟐','✤'][hybrid?0:t]}</span> DataSpark</a><nav>{pages.map((s,i)=><a key={s} href={go(i)} aria-current={i===p?'page':undefined}>{s}</a>)}</nav></header>
+ <aside hidden={!location.search.includes('compare')}><strong>DESIGN PREVIEW</strong>{[...styles,"DataSpark"].map((v,i)=><a key={i} href={'#'+i+'/'+p} aria-current={mode===i?'true':undefined}>{i===3?'Café edition':'ABC'[i]+' · '+v}</a>)}</aside>
+ <header><a className="brand" href={go(0)}><Wordmark/></a><nav>{pages.map((s,i)=><a key={s} href={go(i)} aria-current={i===p?'page':undefined}>{s}</a>)}</nav></header>
  <main key="main">
  {p===0&&<><section className="hero">{hybrid?<><div className="copy">
- <small>CAFÉ FLORA　 /　 9:04 PM</small>
+ <small>CAFÉ FLORA　 /　 CLOSING TIME</small>
  <h1>{on?<>One sale.<br/><i>Two cards.</i></>:<>Find the<br/><i>extra $100.</i></>}</h1>
- <p aria-live="polite">{on?'Alex paid once. His receipt lists two clubs. Follow order 101 into the press and predict how many rows it prints.':'It’s closing time. There’s $450 in the till, but the club report says $550. One receipt has a clue.'}</p>
+ <p aria-live="polite">{on?'Alex paid once. He belongs to two clubs. Follow order 101 into the press and predict how many rows it prints.':'It’s closing time. There’s $450 in the till, but the club report says $550. One receipt has a clue.'}</p>
  {on?next(3,'Follow order 101'):<button className="cta" onClick={()=>toggle(true)}>Inspect the receipt <span>↗</span></button>}
  </div><figure className={'still '+(on?'closeup':'')}><Cafe on={false}/><div className="steam"><i/><i/><i/></div>
- <div className="evidence"><Slip/>{on&&<div className="cards"><b>✳ Gold</b><b>✳ Silver</b></div>}</div>
- <figcaption><button className="lever" aria-pressed={on} onClick={()=>toggle(!on)}>{on?'↺ Back to the till':'Look closer　+'}</button></figcaption></figure></>:hero}</section><footer>01 / 04 · SQL foundations<a href={go(1)}>Explore a sample workspace →</a></footer></>}
+ <div className="evidence"><Slip/>{on&&<div className="cards"><b>Gold</b><b>Silver</b></div>}</div>
+ <figcaption><button className="lever" aria-pressed={on} onClick={()=>toggle(!on)}>{on?'↺ Back to the till':'Turn over the receipt　↻'}</button></figcaption></figure></>:hero}</section><footer>SQL foundations · Lesson 04<a href={go(1)}>Open the café ledger →</a></footer></>}
  {p===1&&hybrid&&<Ledger run={run} solved={solved} go={go} openMap={choose}/>}
  {p===1&&!hybrid&&<><div className="title"><small>Sample progress · 3 of 14 complete</small><h1>{['On the bench','Your next stop','Back at the café'][t]}</h1></div>
  <section className="desk"><article>{resume}</article>{t===1?<Rails on/>:t===2?<Cafe on/>:<Press on/>}{recap}</section>
  <footer>SQL · Foundations<a href={go(2)}>Open the full syllabus →</a></footer>{track}</>}
- {p===2&&<><div className="title"><small>14 lessons · 4 chapters · SQL</small><h1>{['SQL workshop','The SQL line','The SQL line'][t]}</h1></div>
- <section className="map">{hybrid?<RouteLine pick={pick} titles={titles} solved={solved} choose={choose}/>:index}<article className="focus" key={pick}>{hybrid&&pick===3&&<Slip/>}<small>SQL / {num(pick)} · {pick===3?solved?'Solved':'Current lesson':'Preview'}</small>{hybrid&&<h3>{titles[pick]}</h3>}<h2>{questions[pick]}</h2>
+ {p===2&&<><div className="title"><small>14 lessons · 4 chapters · SQL</small><h1>{['SQL workshop','The SQL line','SQL à la carte'][t]}</h1></div>
+ <section className="map">{hybrid?<Contents pick={pick} titles={titles} solved={solved} choose={choose}/>:index}<article className="focus" key={pick}>{hybrid&&pick===3&&<Slip/>}<small>SQL / {num(pick)} · {pick===3?solved?'Solved':'Current lesson':'Preview'}</small>{hybrid&&<h3>{titles[pick]}</h3>}<h2>{questions[pick]}</h2>
  {pick===3?<><p>Work the press, compare the receipts and reconcile an unfamiliar bill.</p>{next(3,'Run the Join Machine')}</>:<><button className="line" onClick={()=>reveal(!answer)}>{answer?'Hide answer':'Reveal answer'} ↗</button>{answer&&<p>{answers[pick]}</p>}</>}
  <div className="pager"><button disabled={!pick} onClick={()=>{select(pick-1);reveal(false)}}>← Previous</button><button disabled={pick===13} onClick={()=>{select(pick+1);reveal(false)}}>Next →</button></div></article></section></>}
  {<div hidden={p!==3}><section className="lesson"><article><a href={go(2)}>← SQL / 04</a><h2>{['Work the press.','Trace the split.','Did Alex pay twice?'][t]}</h2><p>{['Keep an eye on the order numbers. Which ticket appears twice?','Trace #101 from orders to memberships. Count the rows leaving the junction.','Follow the order number through each print. Does a new row mean another payment?'][t]}</p><details><summary>Need a hint?</summary>One order can match more than one club. A missing match leaves the order intact.</details></article><JoinMachine onProgress={setRun} onSolved={()=>markSolved(true)}/></section>
  {hybrid&&<section className="trace"><div><small>SQL / 04 · Replay order 101</small><h2>Follow the $100.</h2><p>Alex paid once. Toggle the second membership to see how the club report changes.</p>
  <button className="lever" aria-pressed={on} onClick={()=>toggle(!on)}>{on?'Remove Silver':'Connect Silver'}</button>
  <p role="status">Till $450 · Report {on?'$550 · $100 too high':'$450 · balanced'}</p>
- </div><Rails on={on}/></section>}<footer><a href={go(1)}>← Dashboard</a><a href={go(2)} onClick={()=>{select(4);reveal(false)}}>Next · Window functions →</a></footer></div>}
+ </div><div className="bill"><h3>Café Flora</h3><small>CLUB REPORT　/　101</small><p>Gold <b>$100</b></p>{on&&<p className="silver">Silver <b>$100</b></p>}<p>Reported <b>{on?'$200':'$100'}</b></p><small>ACTUALLY PAID　 $100</small></div></section>}<footer><a href={go(1)}>← Dashboard</a><a href={go(2)} onClick={()=>{select(4);reveal(false)}}>Next · Window functions →</a></footer></div>}
  </main></div>
 }
 createRoot(document.getElementById('root')).render(<App/>)
