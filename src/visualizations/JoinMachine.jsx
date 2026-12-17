@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import "./JoinMachine.css";
 
 const orders = [
-  { id: 101, name: "Alex", amount: 100, color: "#ffbd65" },
-  { id: 102, name: "Sarah", amount: 150, color: "#a6d6ff" },
-  { id: 103, name: "James", amount: 200, color: "#efb8d8" },
+  { id: 101, name: "Alex", amount: 100, color: "var(--alex, #ffbd65)" },
+  { id: 102, name: "Sarah", amount: 150, color: "var(--sarah, #a6d6ff)" },
+  { id: 103, name: "James", amount: 200, color: "var(--james, #efb8d8)" },
 ];
 
 function Ticket({ order, label, delay = 0, onPrint }) {
@@ -36,7 +36,7 @@ function Press({ step }) {
   );
 }
 
-function Challenge() {
+function Challenge({ onSolved }) {
   const [message, setMessage] = useState("");
   function check(event) {
     event.preventDefault();
@@ -45,7 +45,10 @@ function Challenge() {
     else if (+data.get("sum") !== 230) setMessage("Each of Mia’s printed rows carries the full $50. Add Leo’s amount once.");
     else if (+data.get("sales") !== 130) setMessage("Count payments by order ID. Mia paid just once.");
     else if (data.get("reason") !== "left") setMessage("Which table is on the left? Its orders survive even without a membership.");
-    else setMessage("Correct. Four rows report $230, but only $130 changed hands. Leo’s $80 stays, with NULL for club.");
+    else {
+      onSolved?.();
+      setMessage("Correct. Four rows report $230, but only $130 changed hands. Leo’s $80 stays, with NULL for club.");
+    }
   }
   return (
     <form className="jm-challenge" onSubmit={check} onChange={() => setMessage("")}>
@@ -72,7 +75,7 @@ function Challenge() {
   );
 }
 
-export default function JoinMachine() {
+export default function JoinMachine({ onProgress, onSolved } = {}) {
   const [step, setStep] = useState(0);
   const [alternate, setAlternate] = useState(false);
   const [prediction, predict] = useState(null);
@@ -97,6 +100,9 @@ export default function JoinMachine() {
   );
   const visible = printing ? output.filter(row => row.order !== orders[step]) : output;
   const total = visible.reduce((sum, row) => sum + row.order.amount, 0);
+  useEffect(() => {
+    onProgress?.({ step, alternate, total, rows: visible.length, prediction });
+  }, [onProgress, step, alternate, total, visible.length, prediction]);
   const done = step === orders.length;
   const feedback = alternate ? [
     "Alex now has one membership. James has none. Will his order disappear?",
@@ -124,7 +130,7 @@ export default function JoinMachine() {
   }
   return (
     <section className="jm" aria-label="The Join Machine">
-      <div className="jm-top"><span>✳ DataSpark</span><span>SQL / {alternate ? "02 · No match" : "01 · Two matches"}</span></div>
+      <div className="jm-top"><span>DataSpark</span><span>SQL / {alternate ? "02 · No match" : "01 · Two matches"}</span></div>
       <h2>The Join Machine</h2>
       <p>One ticket per sale. The press matches each buyer to their club records.</p>
       <fieldset className="jm-guess" disabled={fed > 0}>
@@ -159,7 +165,7 @@ export default function JoinMachine() {
         </button>
       </div>
       {step > 0 && !alternate && <p>Which two tickets came from the same payment? Follow <b>#101</b> through the press.</p>}
-      {alternate && done && <Challenge />}
+      {alternate && done && <Challenge onSolved={onSolved} />}
       <details><summary>See the SQL behind the press</summary>
         <pre>{`SELECT o.order_id, m.club, o.amount
 FROM orders AS o
